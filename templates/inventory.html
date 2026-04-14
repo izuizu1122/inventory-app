@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在庫管理 - 在庫管理アプリ</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background-color: #f5f5f5; }
+        header { background-color: #2c3e50; color: white; padding: 20px; text-align: center; }
+        nav { background-color: #34495e; padding: 0; }
+        nav ul { list-style: none; display: flex; margin: 0; }
+        nav li { margin: 0; }
+        nav a { display: block; color: white; text-decoration: none; padding: 15px 20px; }
+        nav a:hover { background-color: #2c3e50; }
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        .section { background: white; padding: 20px; border-radius: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .section h2 { color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th { background-color: #3498db; color: white; padding: 12px; text-align: left; }
+        td { padding: 12px; border-bottom: 1px solid #ddd; }
+        tr:hover { background-color: #f9f9f9; }
+        input[type="number"] { padding: 8px; border: 1px solid #ddd; border-radius: 4px; width: 80px; }
+        button { padding: 8px 12px; background-color: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background-color: #2980b9; }
+        form { display: inline; margin: 0; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>📦 在庫管理アプリ</h1>
+    </header>
+    
+    <nav>
+        <ul>
+            <li><a href="{{ url_for('index') }}">🏠 ホーム</a></li>
+            <li><a href="{{ url_for('products') }}">📋 商品一覧</a></li>
+            <li><a href="{{ url_for('add_product_page') }}">➕ 商品追加</a></li>
+            <li><a href="{{ url_for('inventory') }}">📊 在庫管理</a></li>
+        </ul>
+    </nav>
+    
+    <div class="container">
+        <div class="section">
+            <h2>📊 在庫管理</h2>
+            
+            {% if inventory_items %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>商品名</th>
+                            <th>カテゴリ</th>
+                            <th>単価</th>
+                            <th>数量</th>
+                            <th>在庫額</th>
+                            <th>保管場所</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in inventory_items %}
+                            <tr>
+                                <td>{{ item['product_name'] }}</td>
+                                <td>{{ item['category'] }}</td>
+                                <td>¥{{ "{:,.0f}".format(item['unit_price']) }}</td>
+                                <td>{{ item['quantity'] }}</td>
+                                <td>¥{{ "{:,.0f}".format(item['unit_price'] * item['quantity']) }}</td>
+                                <td>{{ item['warehouse_location'] or '-' }}</td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('update_qty', product_id=item['product_id']) }}">
+                                        <input type="number" name="quantity" value="{{ item['quantity'] }}">
+                                        <button type="submit">更新</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>在庫が登録されていません。</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

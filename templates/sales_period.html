@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>期間別売上集計 - 在庫管理アプリ</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>📦 在庫管理アプリ</h1>
+    </header>
+    
+    <nav>
+        <ul>
+            <li><a href="{{ url_for('index') }}">🏠 ホーム</a></li>
+            <li><a href="{{ url_for('products') }}">📋 商品一覧</a></li>
+            <li><a href="{{ url_for('add_product_page') }}">➕ 商品追加</a></li>
+            <li><a href="{{ url_for('inventory') }}">📊 在庫管理</a></li>
+            <li><a href="{{ url_for('low_stock') }}">⚠️ 在庫不足</a></li>
+            <li><a href="{{ url_for('sales_price') }}">💵 販売価格設定</a></li>
+            <li><a href="{{ url_for('sales_input') }}">📝 販売数量登録</a></li>
+            <li><a href="{{ url_for('sales') }}" style="border-bottom-color: #667eea;">💰 売上集計</a></li>
+            <li><a href="{{ url_for('logout') }}" style="color: #e74c3c;">🚪 ログアウト</a></li>
+        </ul>
+    </nav>
+    
+    <div class="container">
+        <div class="section">
+            <h2>📈 期間別売上集計</h2>
+            
+            <div style="margin-bottom: 20px;">
+                <strong>表示形式：</strong>
+                <a href="{{ url_for('sales_period', period='day') }}" style="margin: 0 10px;">📅 日別</a>
+                <a href="{{ url_for('sales_period', period='week') }}" style="margin: 0 10px;">📊 週別</a>
+                <a href="{{ url_for('sales_period', period='month') }}" style="margin: 0 10px;">📈 月別</a>
+            </div>
+            
+            {% if sales_by_period %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>
+                                {% if period == 'day' %}
+                                    日付
+                                {% elif period == 'week' %}
+                                    週
+                                {% else %}
+                                    月
+                                {% endif %}
+                            </th>
+                            <th>販売数量</th>
+                            <th>売上高</th>
+                            <th>販売商品種類</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in sales_by_period %}
+                            <tr>
+                                <td data-label="{% if period == 'day' %}日付{% elif period == 'week' %}週{% else %}月{% endif %}">{{ item['period'] }}</td>
+                                <td data-label="販売数量">{{ item['total_quantity'] }}</td>
+                                <td data-label="売上高" style="color: #28a745; font-weight: bold;">¥{{ "{:,.0f}".format(item['total_revenue']) }}</td>
+                                <td data-label="販売商品種類">{{ item['product_count'] }} 種類</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>期間別の売上データがありません</p>
+            {% endif %}
+        </div>
+        
+        <div class="section">
+            <h2>📊 売上統計</h2>
+            {% if stats %}
+                <p><strong>総販売数量：</strong> {{ stats['total_items_sold'] or 0 }} 個</p>
+                <p><strong>総売上：</strong> ¥{{ "{:,.0f}".format(stats['total_revenue'] or 0) }}</p>
+                <p><strong>平均販売価格：</strong> ¥{{ "{:,.0f}".format(stats['avg_sale_price'] or 0) }}</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

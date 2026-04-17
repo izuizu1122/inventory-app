@@ -4,27 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>商品一覧 - 在庫管理アプリ</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 0; background-color: #f5f5f5; }
-        header { background-color: #2c3e50; color: white; padding: 20px; text-align: center; }
-        nav { background-color: #34495e; padding: 0; }
-        nav ul { list-style: none; display: flex; margin: 0; }
-        nav li { margin: 0; }
-        nav a { display: block; color: white; text-decoration: none; padding: 15px 20px; }
-        nav a:hover { background-color: #2c3e50; }
-        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
-        .section { background: white; padding: 20px; border-radius: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-        .section h2 { color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        th { background-color: #3498db; color: white; padding: 12px; text-align: left; }
-        td { padding: 12px; border-bottom: 1px solid #ddd; }
-        tr:hover { background-color: #f9f9f9; }
-        .action-buttons { display: flex; gap: 10px; }
-        a { color: #3498db; text-decoration: none; }
-        a:hover { text-decoration: underline; }
-        button { padding: 6px 12px; background-color: #e74c3c; color: white; border: none; border-radius: 4px; cursor: pointer; }
-        button:hover { background-color: #c0392b; }
-    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
     <header>
@@ -37,6 +17,11 @@
             <li><a href="{{ url_for('products') }}">📋 商品一覧</a></li>
             <li><a href="{{ url_for('add_product_page') }}">➕ 商品追加</a></li>
             <li><a href="{{ url_for('inventory') }}">📊 在庫管理</a></li>
+            <li><a href="{{ url_for('low_stock') }}">⚠️ 在庫不足</a></li>
+            <li><a href="{{ url_for('sales_price') }}">💵 販売価格設定</a></li>
+            <li><a href="{{ url_for('sales_input') }}">📝 販売数量登録</a></li>
+            <li><a href="{{ url_for('sales') }}">💰 売上集計</a></li>
+            <li><a href="{{ url_for('logout') }}" style="color: #e74c3c;">🚪 ログアウト</a></li>
         </ul>
     </nav>
     
@@ -59,16 +44,16 @@
                     <tbody>
                         {% for product in products %}
                             <tr>
-                                <td>{{ product['id'] }}</td>
-                                <td>{{ product['product_name'] }}</td>
-                                <td>{{ product['category'] }}</td>
-                                <td>¥{{ "{:,.0f}".format(product['unit_price']) }}</td>
-                                <td>{{ product['description'] or '-' }}</td>
-                                <td>
+                                <td data-label="ID">{{ product['id'] }}</td>
+                                <td data-label="商品名">{{ product['product_name'] }}</td>
+                                <td data-label="カテゴリ">{{ product['category'] }}</td>
+                                <td data-label="単価">¥{{ "{:,.0f}".format(product['unit_price']) }}</td>
+                                <td data-label="説明">{{ product['description'] or '-' }}</td>
+                                <td data-label="操作">
                                     <div class="action-buttons">
-                                        <a href="{{ url_for('edit_product', product_id=product['id']) }}">編集</a>
+                                        <a href="{{ url_for('edit_product', product_id=product['id']) }}" style="background-color: #3498db; color: white; padding: 8px 15px; text-decoration: none; border-radius: 4px;">編集</a>
                                         <form method="POST" action="{{ url_for('delete_prod', product_id=product['id']) }}" style="display:inline; margin:0;">
-                                            <button type="submit" onclick="return confirm('本当に削除しますか？')">削除</button>
+                                            <button type="submit" class="danger" style="padding: 8px 15px; font-size: 14px;" onclick="return confirm('本当に削除しますか？')">削除</button>
                                         </form>
                                     </div>
                                 </td>

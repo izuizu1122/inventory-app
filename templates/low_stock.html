@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在庫不足 - 在庫管理アプリ</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>📦 在庫管理アプリ</h1>
+    </header>
+    
+    <nav>
+        <ul>
+            <li><a href="{{ url_for('index') }}">🏠 ホーム</a></li>
+            <li><a href="{{ url_for('products') }}">📋 商品一覧</a></li>
+            <li><a href="{{ url_for('add_product_page') }}">➕ 商品追加</a></li>
+            <li><a href="{{ url_for('inventory') }}">📊 在庫管理</a></li>
+            <li><a href="{{ url_for('low_stock') }}">⚠️ 在庫不足</a></li>
+            <li><a href="{{ url_for('sales_price') }}">💵 販売価格設定</a></li>
+            <li><a href="{{ url_for('sales_input') }}">📝 販売数量登録</a></li>
+            <li><a href="{{ url_for('sales') }}">💰 売上集計</a></li>
+            <li><a href="{{ url_for('logout') }}" style="color: #e74c3c;">🚪 ログアウト</a></li>
+        </ul>
+    </nav>
+    
+    <div class="container">
+        <div class="section">
+            <h2>⚠️ 在庫不足の商品（10個以下）</h2>
+            
+            {% if low_items %}
+                <div class="alert">
+                    <strong>警告：</strong> 以下の {{ low_items|length }} 個の商品の在庫が不足しています。
+                </div>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>商品名</th>
+                            <th>現在の在庫数</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in low_items %}
+                            <tr style="background-color: #fff5f5;">
+                                <td>{{ item['product_name'] }}</td>
+                                <td style="color: #e74c3c; font-weight: bold;">{{ item['quantity'] }} 個</td>
+                                <td><a href="{{ url_for('inventory') }}" style="color: #e74c3c; text-decoration: none; font-weight: bold;">在庫管理へ</a></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p style="color: green; font-weight: bold;">✅ すべての商品の在庫が十分です！</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

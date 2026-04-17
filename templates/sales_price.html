@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>販売価格設定 - 在庫管理アプリ</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>📦 在庫管理アプリ</h1>
+    </header>
+    
+    <nav>
+        <ul>
+            <li><a href="{{ url_for('index') }}">🏠 ホーム</a></li>
+            <li><a href="{{ url_for('products') }}">📋 商品一覧</a></li>
+            <li><a href="{{ url_for('add_product_page') }}">➕ 商品追加</a></li>
+            <li><a href="{{ url_for('inventory') }}">📊 在庫管理</a></li>
+            <li><a href="{{ url_for('low_stock') }}">⚠️ 在庫不足</a></li>
+            <li><a href="{{ url_for('sales_price') }}">💵 販売価格設定</a></li>
+            <li><a href="{{ url_for('sales_input') }}">📝 販売数量登録</a></li>
+            <li><a href="{{ url_for('sales') }}">💰 売上集計</a></li>
+            <li><a href="{{ url_for('logout') }}" style="color: #e74c3c;">🚪 ログアウト</a></li>
+        </ul>
+    </nav>
+    
+    <div class="container">
+        <div class="section">
+            <h2>💵 販売価格設定</h2>
+            <p style="color: #666; margin-bottom: 20px;">各商品の販売価格を設定してください。販売価格は売上集計に使用されます。</p>
+            
+            {% if products %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>商品名</th>
+                            <th>原価</th>
+                            <th>現在の販売価格</th>
+                            <th>新しい販売価格</th>
+                            <th>現在の在庫</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products %}
+                            <tr>
+                                <td data-label="商品名">{{ product['product_name'] }}</td>
+                                <td data-label="原価">¥{{ "{:,.0f}".format(product['unit_price']) }}</td>
+                                <td data-label="現在の販売価格">
+                                    {% if product['sale_price'] %}
+                                        <span style="color: #28a745; font-weight: bold;">¥{{ "{:,.0f}".format(product['sale_price']) }}</span>
+                                    {% else %}
+                                        <span style="color: #999;">未設定</span>
+                                    {% endif %}
+                                </td>
+                                <td data-label="新しい販売価格">
+                                    <form method="POST" action="{{ url_for('update_sale_price', product_id=product['id']) }}" style="display: flex; gap: 10px;">
+                                        <input 
+                                            type="number" 
+                                            name="sale_price" 
+                                            value="{{ product['sale_price'] or '' }}" 
+                                            placeholder="販売価格を入力"
+                                            step="0.01"
+                                            style="flex: 1; padding: 10px; border: 2px solid #e0e0e0; border-radius: 4px;"
+                                            required
+                                        >
+                                        <button type="submit" style="padding: 10px 20px;">更新</button>
+                                    </form>
+                                </td>
+                                <td data-label="現在の在庫">{{ product['quantity'] or 0 }} 個</td>
+                                <td data-label="操作">
+                                    {% if product['sale_price'] %}
+                                        <span style="color: #28a745; font-weight: bold;">✅ 設定済</span>
+                                    {% else %}
+                                        <span style="color: #e74c3c; font-weight: bold;">⚠️ 未設定</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>商品が登録されていません。</p>
+            {% endif %}
+        </div>
+        
+        <div class="section">
+            <h2>📊 販売価格設定のコツ</h2>
+            <ul style="line-height: 1.8;">
+                <li><strong>販売価格 = 原価 + 利益</strong></li>
+                <li>例）原価 ¥1,000 → 販売価格 ¥1,500（利益 ¥500）</li>
+                <li>販売価格を設定すると、売上集計で利益が自動計算されます</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

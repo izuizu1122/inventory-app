@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>売上集計 - 在庫管理アプリ</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>📦 在庫管理アプリ</h1>
+    </header>
+    
+    <nav>
+        <ul>
+            <li><a href="{{ url_for('index') }}">🏠 ホーム</a></li>
+            <li><a href="{{ url_for('products') }}">📋 商品一覧</a></li>
+            <li><a href="{{ url_for('add_product_page') }}">➕ 商品追加</a></li>
+            <li><a href="{{ url_for('inventory') }}">📊 在庫管理</a></li>
+            <li><a href="{{ url_for('low_stock') }}">⚠️ 在庫不足</a></li>
+            <li><a href="{{ url_for('sales_price') }}">💵 販売価格設定</a></li>
+            <li><a href="{{ url_for('sales_input') }}">📝 販売数量登録</a></li>
+            <li><a href="{{ url_for('sales') }}" style="border-bottom-color: #667eea;">💰 売上集計</a></li>
+            <li><a href="{{ url_for('logout') }}" style="color: #e74c3c;">🚪 ログアウト</a></li>
+        </ul>
+    </nav>
+    
+    <div class="container">
+        <div class="stats">
+            {% if stats %}
+                <div class="stat-card">
+                    <h3>📦 販売商品数</h3>
+                    <p>{{ stats['unique_products'] or 0 }}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>📊 販売数量</h3>
+                    <p>{{ stats['total_items_sold'] or 0 }}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>💰 総売上</h3>
+                    <p>¥{{ "{:,.0f}".format(stats['total_revenue'] or 0) }}</p>
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="section">
+            <h2>📊 売上集計（商品別詳細）</h2>
+            
+            {% if sales_summary %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>商品名</th>
+                            <th>原価</th>
+                            <th>販売価格</th>
+                            <th>販売数量</th>
+                            <th>売上高</th>
+                            <th>原価額</th>
+                            <th>利益</th>
+                            <th>利益率</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in sales_summary %}
+                            <tr>
+                                <td data-label="商品名">{{ item['product_name'] }}</td>
+                                <td data-label="原価">¥{{ "{:,.0f}".format(item['unit_price']) }}</td>
+                                <td data-label="販売価格">¥{{ "{:,.0f}".format(item['sale_price']) }}</td>
+                                <td data-label="販売数量">{{ item['total_quantity'] }}</td>
+                                <td data-label="売上高" style="color: #28a745; font-weight: bold;">¥{{ "{:,.0f}".format(item['total_revenue']) }}</td>
+                                <td data-label="原価額">¥{{ "{:,.0f}".format(item['total_cost']) }}</td>
+                                <td data-label="利益" style="color: #667eea; font-weight: bold;">¥{{ "{:,.0f}".format(item['profit']) }}</td>
+                                <td data-label="利益率" style="color: #764ba2; font-weight: bold;">{{ item['profit_rate'] }}%</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>売上データがありません</p>
+            {% endif %}
+        </div>
+        
+        <div class="section">
+            <h2>📈 期間別売上を見る</h2>
+            <p><a href="{{ url_for('sales_period', period='day') }}">📅 日別集計</a> | <a href="{{ url_for('sales_period', period='week') }}">📊 週別集計</a> | <a href="{{ url_for('sales_period', period='month') }}">📈 月別集計</a></p>
+        </div>
+    </div>
+</body>
+</html>

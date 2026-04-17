@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>販売数量登録 - 在庫管理アプリ</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>📦 在庫管理アプリ</h1>
+    </header>
+    
+    <nav>
+        <ul>
+            <li><a href="{{ url_for('index') }}">🏠 ホーム</a></li>
+            <li><a href="{{ url_for('products') }}">📋 商品一覧</a></li>
+            <li><a href="{{ url_for('add_product_page') }}">➕ 商品追加</a></li>
+            <li><a href="{{ url_for('inventory') }}">📊 在庫管理</a></li>
+            <li><a href="{{ url_for('low_stock') }}">⚠️ 在庫不足</a></li>
+            <li><a href="{{ url_for('sales_price') }}">💵 販売価格設定</a></li>
+            <li><a href="{{ url_for('sales_input') }}">📝 販売数量登録</a></li>
+            <li><a href="{{ url_for('sales') }}">💰 売上集計</a></li>
+            <li><a href="{{ url_for('logout') }}" style="color: #e74c3c;">🚪 ログアウト</a></li>
+        </ul>
+    </nav>
+    
+    <div class="container">
+        <div class="section">
+            <h2>📝 販売数量登録</h2>
+            <p style="color: #666; margin-bottom: 20px;">商品を選択して販売数量を入力してください。</p>
+            
+            <form method="POST" action="{{ url_for('register_sales') }}" style="max-width: 600px;">
+                <div class="form-group">
+                    <label for="product_id">商品を選択 *</label>
+                    <select id="product_id" name="product_id" required onchange="updateProductInfo()">
+                        <option value="">-- 商品を選択してください --</option>
+                        {% for product in products %}
+                            <option value="{{ product['id'] }}" data-sale-price="{{ product['sale_price'] or 0 }}" data-unit-price="{{ product['unit_price'] }}">
+                                {{ product['product_name'] }} (販売価格: ¥{{ "{:,.0f}".format(product['sale_price'] or 0) }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>商品情報</label>
+                    <div style="background-color: #f9f9f9; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                        <p><strong>原価：</strong> <span id="unit_price">¥0</span></p>
+                        <p><strong>販売価格：</strong> <span id="sale_price" style="color: #28a745; font-weight: bold;">¥0</span></p>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="quantity">販売数量 *</label>
+                    <input type="number" id="quantity" name="quantity" min="1" placeholder="販売数量を入力" required onchange="calculateRevenue()">
+                </div>
+                
+                <div class="form-group">
+                    <label>計算結果</label>
+                    <div style="background-color: #e8f5e9; padding: 15px; border-radius: 8px;">
+                        <p><strong>見込み売上：</strong> <span id="revenue" style="color: #28a745; font-weight: bold;">¥0</span></p>
+                    </div>
+                </div>
+                
+                <button type="submit">✅ 販売を記録</button>
+            </form>
+        </div>
+        
+        <div class="section">
+            <h2>📊 最近の販売記録</h2>
+            {% if products %}
+                <p style="color: #666; font-size: 14px;">最新の販売記録は「💰 売上集計」ページでご確認ください。</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <script>
+        function updateProductInfo() {
+            const select = document.getElementById('product_id');
+            const selectedOption = select.options[select.selectedIndex];
+            
+            if (selectedOption.value) {
+                const unitPrice = selectedOption.getAttribute('data-unit-price');
+                const salePrice = selectedOption.getAttribute('data-sale-price');
+                
+                document.getElementById('unit_price').textContent = '¥' + parseFloat(unitPrice).toLocaleString('ja-JP', {maximumFractionDigits: 0});
+                document.getElementById('sale_price').textContent = '¥' + parseFloat(salePrice).toLocaleString('ja-JP', {maximumFractionDigits: 0});
+            } else {
+                document.getElementById('unit_price').textContent = '¥0';
+                document.getElementById('sale_price').textContent = '¥0';
+            }
+            
+            calculateRevenue();
+        }
+        
+        function calculateRevenue() {
+            const select = document.getElementById('product_id');
+            const selectedOption = select.options[select.selectedIndex];
+            const quantity = parseInt(document.getElementById('quantity').value) || 0;
+            
+            if (selectedOption.value && quantity > 0) {
+                const salePrice = parseFloat(selectedOption.getAttribute('data-sale-price'));
+                const revenue = salePrice * quantity;
+                
+                document.getElementById('revenue').textContent = '¥' + revenue.toLocaleString('ja-JP', {maximumFractionDigits: 0});
+            } else {
+                document.getElementById('revenue').textContent = '¥0';
+            }
+        }
+    </script>
+</body>
+</html>
